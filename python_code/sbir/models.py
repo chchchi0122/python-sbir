@@ -6,6 +6,24 @@ from typing import Any
 
 
 @dataclass
+class ToolCallFunction:
+    name: str
+    arguments: dict[str, Any]
+
+@dataclass
+class ToolCall:
+    id: str
+    type: str  # usually "function"
+    function: ToolCallFunction
+
+@dataclass
+class Message:
+    role: str  # user, assistant, system, tool
+    content: str
+    tool_calls: list[ToolCall] | None = None
+    tool_call_id: str | None = None
+
+@dataclass
 class Question:
     id: str
     category: str
@@ -34,6 +52,7 @@ class ProposalState:
     current_question: int
     total_questions: int
     answers: dict[str, str] = field(default_factory=dict)
+    messages: list[Message] = field(default_factory=list)
     completed: bool = False
     completed_at: str | None = None
 

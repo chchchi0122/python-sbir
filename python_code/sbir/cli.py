@@ -25,6 +25,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     draft_parser = subparsers.add_parser("draft-section")
     draft_parser.add_argument("--section-name", required=True)
+
+    chat_parser = subparsers.add_parser("chat")
+    chat_parser.add_argument("message", help="The message to send to the agent")
     return parser
 
 
@@ -43,6 +46,12 @@ def main() -> None:
         result = {"output": str(service.generate_to_file(args.output))}
     elif args.command == "draft-section":
         result = service.draft_section(section_name=args.section_name)
+    elif args.command == "chat":
+        from .agent import SbirAgent
+        agent = SbirAgent(service)
+        response = agent.chat(args.message)
+        print(f"\n🤖 AI 顧問：\n{response}\n")
+        return
     else:
         result = service.generate()
 

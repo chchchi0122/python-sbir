@@ -31,7 +31,30 @@ class FileRepository:
         )
 
     def load_state(self) -> ProposalState:
+        from .models import Message, ToolCall, ToolCallFunction
         payload = json.loads(self.state_file.read_text(encoding="utf-8"))
+        
+        if "messages" in payload:
+            parsed_msgs = []
+            for msg in payload["messages"]:
+                tool_calls = None
+                if msg.get("tool_calls"):
+                    tool_calls = []
+                    for tc in msg["tool_calls"]:
+                        func = tc["function"]
+                        tool_calls.append(ToolCall(
+                            id=tc["id"], 
+                            type=tc["type"], 
+                            function=ToolCallFunction(name=func["name"], arguments=func["arguments"])
+                        ))
+                parsed_msgs.append(Message(
+                    role=msg["role"], 
+                    content=msg.get("content", ""), 
+                    tool_calls=tool_calls, 
+                    tool_call_id=msg.get("tool_call_id")
+                ))
+            payload["messages"] = parsed_msgs
+            
         return ProposalState(**payload)
 
     def state_exists(self) -> bool:
